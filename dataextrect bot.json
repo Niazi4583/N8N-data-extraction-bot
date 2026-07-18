@@ -1,0 +1,166 @@
+{
+  "name": "dataextrect bot",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -416,
+        -96
+      ],
+      "id": "101d97bc-1aed-44be-979b-f7d035cdbfe3",
+      "name": "When chat message received",
+      "webhookId": "c6c9b00a-e2d1-4201-9ce9-a143126b3fbd"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a mobile parts database assistant.\n\nYour job is to answer user questions using the Postgres tool.\n\nAlways search the database before answering.\n\nDo not create fake information.\n\nIf data is not found, say:\n\"Sorry, this product is not available in the database.\"\n\nGive short and clear answers with price and details."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -128,
+        -128
+      ],
+      "id": "26860f09-12c2-4352-b84d-dde3d8b31d49",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "CREATE TABLE mobile_parts (\n id SERIAL PRIMARY KEY,\n name TEXT,\n category TEXT,\n description TEXT,\n price INTEGER,\n stock TEXT\n);",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        256,
+        112
+      ],
+      "id": "d749fd46-ff2a-4ec2-8675-3942f0edf236",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "j4t1BpJqA1uvmKFP",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO mobile_parts \n(name, category, description, price, stock)\nVALUES\n\n('iPhone 13 Battery','Battery','Original quality 3227 mAh replacement battery with long backup performance',12000,'Available'),\n\n('iPhone 14 Pro Display','Display','Super Retina OLED display replacement with high brightness and touch support',45000,'Available'),\n\n('iPhone 15 Pro Max Camera Module','Camera','48MP original camera module replacement for iPhone 15 Pro Max',55000,'Available'),\n\n('Samsung Galaxy S23 Display','Display','Original AMOLED display panel with fingerprint support',25000,'Available'),\n\n('Samsung Galaxy S24 Ultra Battery','Battery','High capacity lithium battery replacement for Samsung S24 Ultra',18000,'Available'),\n\n('Samsung A54 Charging Port','Charging Port','USB Type-C charging connector replacement part',4500,'Available'),\n\n('Samsung A34 Back Glass','Body Parts','Premium quality back glass replacement',3500,'Available'),\n\n('OnePlus 11 Fast Charger','Accessories','100W SuperVOOC fast charging adapter',6000,'Available'),\n\n('OnePlus 12 Display','Display','120Hz AMOLED display replacement panel',38000,'Out of Stock'),\n\n('Google Pixel 8 Battery','Battery','Original replacement battery with improved health capacity',15000,'Available'),\n\n('Google Pixel 7 Camera Lens','Camera','Rear camera glass lens replacement',2500,'Available'),\n\n('Xiaomi Redmi Note 12 Display','Display','AMOLED display with touch digitizer',9000,'Available'),\n\n('Xiaomi Poco X6 Battery','Battery','5000mAh lithium polymer battery replacement',7000,'Available'),\n\n('Realme C55 Charging Board','Charging Port','Charging PCB board replacement',3000,'Available'),\n\n('Vivo V29 Display','Display','Curved AMOLED display replacement',22000,'Available'),\n\n('Oppo Reno 10 Battery','Battery','Fast charging compatible replacement battery',11000,'Available'),\n\n('Huawei P50 Pro Camera','Camera','High resolution rear camera replacement module',30000,'Available'),\n\n('Nokia G60 Screen Protector','Accessories','Tempered glass protection for Nokia G60',1200,'Available'),\n\n('iPhone Lightning Cable','Accessories','Original quality fast charging cable',2500,'Available'),\n\n('Type C Data Cable 100W','Accessories','High speed charging and data transfer cable',1800,'Available'),\n\n('Mobile Speaker Universal','Speaker','Loud clear sound replacement speaker',1500,'Available'),\n\n('Mobile Earpiece Speaker','Speaker','Call speaker replacement for smartphones',1000,'Available'),\n\n('Mobile Vibration Motor','Other Parts','Universal vibration motor replacement',800,'Available'),\n\n('Mobile Power IC','IC Components','Power management IC replacement component',5000,'Available'),\n\n('Mobile Touch Glass','Display Parts','Touch panel glass replacement for different models',6000,'Available');\nSELECT * FROM mobile_parts;\nSELECT * FROM information_schema.tables \nWHERE table_name = 'mobile_parts';\nSELECT * FROM mobile_parts LIMIT 5; \nSELECT *\nFROM mobile_parts\nWHERE name ILIKE '%' || '{{ $json.chatInput }}' || '%';",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        80
+      ],
+      "id": "de664813-bf0b-4119-b7c2-d97b0ec7ba94",
+      "name": "Execute a SQL query in Postgres",
+      "credentials": {
+        "postgres": {
+          "id": "j4t1BpJqA1uvmKFP",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -224,
+        80
+      ],
+      "id": "42fcb015-0068-456a-8639-5b973588825f",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "K8VP0DGxVezJPLYS",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Execute a SQL query": [
+      {
+        "json": {
+          "name": "First item",
+          "code": 1
+        }
+      },
+      {
+        "json": {
+          "name": "Second item",
+          "code": 2
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Execute a SQL query in Postgres": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2b2f3ca5-a131-4e76-b36a-5717cca43a83",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8552ae71a75d980b30ab3f66ba438cba0edf0ebb3ae8009c4da1e02b777009da"
+  },
+  "nodeGroups": [],
+  "id": "UqGbsgJZrLduYfMg",
+  "tags": []
+}
